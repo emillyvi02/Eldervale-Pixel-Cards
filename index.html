@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eldervale Pixel Cards - Deluxe Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Press Start 2P', monospace; }
+        
+        /* TEMAS DE FUNDO INJETADOS VIA PIXEL ART E GRADIENTES CSS */
+        body { 
+            background-color: #080512; 
+            background-image: radial-gradient(#180e30 20%, #080512 90%);
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            user-select: none;
+            padding: 10px;
+            transition: background 0.3s steps(4);
+            position: relative;
+        }
+
+        body.theme-dungeon {
+            background-color: #111116;
+            background-image: linear-gradient(45deg, #1f1f2e 25%, transparent 25%), linear-gradient(-45deg, #1f1f2e 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f1f2e 75%), linear-gradient(-45deg, transparent 75%, #1f1f2e 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        body.theme-forest {
+            background-color: #04140b;
+            background-image: radial-gradient(#0f3a22 20%, #04140b 95%);
+        }
+
+        body.theme-cyber {
+            background-color: #05000a;
+            background-image: linear-gradient(#1a0033 2px, transparent 2px), linear-gradient(90deg, #1a0033 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+
+        /* TELA INICIAL / PRINCIPAL DO JOGO */
+        #main-menu {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #06020f;
+            background-image: radial-gradient(#22103b 15%, #06020f 85%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .game-title-box {
+            border: 6px double #a855f7;
+            background: #000;
+            padding: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
+            max-width: 90%;
+        }
+
+        .game-title-box h1 {
+            color: #fff;
+            font-size: 22px;
+            text-shadow: 4px 4px 0 #6b21a8;
+            letter-spacing: 2px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .game-title-box p {
+            color: #a855f7;
+            font-size: 8px;
+            letter-spacing: 1px;
+        }
+
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 280px;
+            max-width: 90%;
+        }
+
+        .menu-btn {
+            background-color: #000;
+            color: #fff;
+            border: 4px double #fff;
+            padding: 12px;
+            font-size: 10px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #222;
+            transition: all 0.1s steps(2);
+        }
+
+        .menu-btn:hover {
+            background-color: #fff;
+            color: #000;
+            box-shadow: 4px 4px 0 #a855f7;
+            transform: translate(-2px, -2px);
+        }
+
+        .menu-btn.btn-play {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+        .menu-btn.btn-play:hover {
+            background-color: #4ade80;
+            color: #000;
+            box-shadow: 4px 4px 0 #fff;
+        }
+
+        .footer-credits {
+            position: absolute;
+            bottom: 15px;
+            font-size: 6px;
+            color: #555;
+            letter-spacing: 1px;
+        }
+
+        /* BARRA SELETORA DE CENÁRIO (PIXEL STYLE) */
+        #bg-selector-panel {
+            background: #000;
+            border: 4px double #fff;
+            padding: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 880px;
+            box-shadow: 4px 4px 0 #000;
+        }
+        .theme-btn {
+            font-size: 6px;
+            padding: 6px;
+            background: #222;
+            color: #fff;
+            border: 2px solid #555;
+            cursor: pointer;
+        }
+        .theme-btn:hover { background: #fff; color: #000; }
+
+        /* MESA DO JOGO */
+        #tabletop {
+            width: 100%;
+            max-width: 880px;
+            background-color: #000;
+            border: 6px double #5b21b6;
+            padding: 15px;
+            box-shadow: 0 0 40px rgba(109, 40, 217, 0.4);
+        }
+
+        #game-header {
+            text-align: center;
+            font-size: 10px;
+            color: #ddd;
+            border-bottom: 4px double #333;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            line-height: 1.4;
+        }
+
+        #deck-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .card-frame {
+            width: calc(50% - 8px);
+            max-width: 190px;
+            height: 260px;
+            background-color: #0c0a17;
+            border: 4px solid #4b5563;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: 4px 4px 0 #000;
+            cursor: pointer;
+            transition: transform 0.1s steps(2), border-color 0.1s;
+        }
+
+        .card-frame.p-selected {
+            border-color: #3b82f6;
+            transform: translateY(-4px);
+            background-color: #0f172a;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .card-frame.e-selected {
+            border-color: #ef4444;
+            transform: translateY(-4px);
+            background-color: #1e1b4b;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+
+        .card-frame.ghost {
+            opacity: 0.25;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .pixel-canvas {
+            width: 100%;
+            height: 90px;
+            background-color: #020105;
+            border: 3px solid #27272a;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        .card-label {
+            font-size: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin: 4px 0;
+            letter-spacing: 1px;
+        }
+
+        .stats-table {
+            width: 100%;
+            background-color: #000;
+            border: 2px solid #27272a;
+            padding: 4px;
+            font-size: 7px;
+            line-height: 1.6;
+        }
+        .stat-item { display: flex; justify-content: space-between; }
+        .c-pwr { color: #c084fc; }
+        .c-int { color: #60a5fa; }
+        .c-str { color: #34d399; }
+
+        .tag-indicator {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 7px;
+            padding: 2px 6px;
+            background-color: #000;
+            border: 2px solid #fff;
+            display: none;
+            z-index: 5;
+        }
+
+        #rpg-console {
+            margin-top: 15px;
+            background-color: #020205;
+            border: 4px solid #fff;
+            padding: 12px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        #console-text {
+            font-size: 8px;
+            line-height: 1.6;
+            color: #fff;
+            word-wrap: break-word;
+        }
+
+        .speaker-prefix { font-weight: bold; }
+        .prefix-guerreiro { color: #94a3b8; }
+        .prefix-princesa { color: #f43f5e; }
+        .prefix-bruxa { color: #c084fc; }
+        .prefix-mago { color: #60a5fa; }
+
+        #control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+            border-top: 2px dashed #333;
+            padding-top: 10px;
+            align-items: center;
+        }
+
+        #phase-notice { font-size: 7px; color: #888; text-align: center; }
+
+        .button-row {
+            display: flex;
+            width: 100%;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background-color: #000;
+            color: #fff;
+            border: 4px double #fff;
+            padding: 8px 12px;
+            font-size: 8px;
+            cursor: pointer;
+        }
+        .action-btn:hover:not(:disabled) { background-color: #fff; color: #000; }
+        .action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .attribute-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .attr-btn {
+            font-size: 7px;
+            padding: 8px 4px;
+            background: #111;
+            color: #fff;
+            border: 2px solid #555;
+            cursor: pointer;
+            text-align: center;
+        }
+        .attr-btn:hover:not(:disabled) { background: #fff; color: #000; border-color: #fff; }
+        .attr-btn:disabled {
+            background: #1c0a0a;
+            color: #6b21a8;
+            border-color: #441515;
+            text-decoration: line-through;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        @media (min-width: 600px) {
+            .card-frame { width: 190px; }
+            .game-title-box h1 { font-size: 32px; }
+            #game-header { font-size: 11px; }
+            #console-text { font-size: 9px; }
+            #control-panel { flex-direction: row; justify-content: space-between; }
+            .attribute-menu { flex-direction: row; display: flex; }
+            .attr-btn { padding: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-menu">
+        <div class="game-title-box">
+            <h1>ELDERVALE<br>PIXEL CARDS</h1>
+            <p>TACTICAL ARENA 1X1 - V1.5</p>
+        </div>
+
+        <div class="menu-options">
+            <button class="menu-btn btn-play" onclick="startGame()">▶ INICIAR DUELO</button>
+            <button class="menu-btn" onclick="showHelp()">COMO JOGAR</button>
+            <button class="menu-btn" onclick="showCredits()">CRÉDITOS</button>
+        </div>
+
+        <div class="footer-credits">© 2026 RETRO ENTERTAINMENT - ALL PIXELS RESERVED</div>
+    </div>
+
+    <div id="bg-selector-panel">
+        <span style="color:#fff; font-size:6px; align-self:center; margin-right:6px;">MUDAR CENÁRIO:</span>
+        <button class="theme-btn" onclick="changeTheme('default')">🔮 VOID PURPLE</button>
+        <button class="theme-btn" onclick="changeTheme('dungeon')">🧱 DUNGEON 8-BIT</button>
+        <button class="theme-btn" onclick="changeTheme('forest')">🌳 PIXIE FOREST</button>
+        <button class="theme-btn" onclick="changeTheme('cyber')">🌐 NEON CYBER</button>
+    </div>
+
+    <div id="tabletop">
+        <div id="game-header">ARENA PIXEL DE CARTAS 1X1</div>
+
+        <div id="deck-grid">
+            <div class="card-frame" id="card-0" onclick="cardTrigger(0)">
+                <div class="tag-indicator" id="tag-0"></div>
+                <canvas class="pixel-canvas" id="canvas-0" width="64" height="40"></canvas>
+                <div class="card-label" style="color: #94a3b8;">THORIN</div>
+                <div class="stats-table">
+                    <div class="stat-item c-pwr"><span>PODER:</span> <span>15</span></div>
+                    <div class="stat-item c-int"><span>INTEL:</span> <span>45</span></div>
+                    <div class="stat-item c-str"><span>FORÇA:</span> <span>95</span></div>
+                </div>
+            </div>
+
+            <div class="card-frame" id="card-1" onclick="cardTrigger(1)">
+                <div class="tag-indicator" id="tag-1"></div>
+                <canvas class="pixel-canvas" id="canvas-1" width="64" height="40"></canvas>
+                <div class="card-label" style="color: #f43f5e;">ELARA</div>
+                <div class="stats-table">
+                    <div class="stat-item c-pwr"><span>PODER:</span> <span>60</span></div>
+                    <div class="stat-item c-int"><span>INTEL:</span> <span>85</span></div>
+                    <div class="stat-item c-str"><span>FORÇA:</span> <span>50</span></div>
+                </div>
+            </div>
+
+            <div class="card-frame" id="card-2" onclick="cardTrigger(2)">
+                <div class="tag-indicator" id="tag-2"></div>
+                <canvas class="pixel-canvas" id="canvas-2" width="64" height="40"></canvas>
+                <div class="card-label" style="color: #c084fc;">MORGANA</div>
+                <div class="stats-table">
+                    <div class="stat-item c-pwr"><span>PODER:</span> <span>95</span></div>
+                    <div class="stat-item c-int"><span>INTEL:</span> <span>70</span></div>
+                    <div class="stat-item c-str"><span>FORÇA:</span> <span>35</span></div>
+                </div>
+            </div>
+
+            <div class="card-frame" id="card-3" onclick="cardTrigger(3)">
+                <div class="tag-indicator" id="tag-3"></div>
+                <canvas class="pixel-canvas" id="canvas-3" width="64" height="40"></canvas>
+                <div class="card-label" style="color: #60a5fa;">ALISTAIR</div>
+                <div class="stats-table">
+                    <div class="stat-item c-pwr"><span>PODER:</span> <span>85</span></div>
+                    <div class="stat-item c-int"><span>INTEL:</span> <span>95</span></div>
+                    <div class="stat-item c-str"><span>FORÇA:</span> <span>30</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="rpg-console">
+            <div id="console-text">
+                SISTEMA: Clique em uma das cartas acima para definir o <span style="color: #3b82f6;">SEU HERÓI</span> de combate.
+            </div>
+            
+            <div id="control-panel">
+                <div id="phase-notice">STATUS: AGUARDANDO DECK</div>
+                <div id="button-area" class="button-row">
+                    <button id="btn-retry" class="action-btn" style="display:none;" onclick="rebootDeck()">PRÓXIMO DUELO</button>
+                    <button id="btn-reset-all" class="action-btn" style="display:none; border-color:#ef4444; color:#ef4444;" onclick="hardReset()">ZERAR TUDO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startGame() {
+            document.getElementById('main-menu').style.display = 'none';
+        }
+
+        function showHelp() {
+            alert("COMO JOGAR:\n1. Escolha sua carta (Herói).\n2. Escolha contra quem quer batalhar (Rival).\n3. Selecione um atributo de combate.\n\n⚠️ REGRAS:\nSe você vencer usando Força, Inteligência ou Poder, esse atributo ficará TRANCADO para a próxima rodada sucessiva!");
+        }
+
+        function showCredits() {
+            alert("CRÉDITOS:\nDesenvolvido com carinho artificial e pixels calculados em 2026.");
+        }
+
+        function changeTheme(themeName) {
+            document.body.className = ""; 
+            if (themeName !== 'default') {
+                document.body.classList.add('theme-' + themeName);
+            }
+        }
+
+        function renderPixelPortrait(canvasId, type) {
+            const cv = document.getElementById(canvasId);
+            const ctx = cv.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+
+            ctx.fillStyle = "#030208";
+            ctx.fillRect(0, 0, cv.width, cv.height);
+
+            if (type === "guerreiro") {
+                ctx.fillStyle = "#4b5563"; 
+                ctx.fillRect(24, 10, 16, 22);
+                ctx.fillStyle = "#9ca3af"; 
+                ctx.fillRect(26, 10, 5, 22);
+                ctx.fillStyle = "#000000"; 
+                ctx.fillRect(31, 14, 2, 12);
+                ctx.fillRect(27, 14, 10, 3);
+                ctx.fillStyle = "#991b1b"; 
+                ctx.fillRect(18, 32, 28, 8);
+            } 
+            else if (type === "princesa") {
+                ctx.fillStyle = "#2d1102"; 
+                ctx.fillRect(18, 10, 28, 28); 
+                ctx.fillStyle = "#5c2407"; 
+                ctx.fillRect(20, 10, 24, 26);
+                ctx.fillRect(16, 18, 4, 18); 
+                ctx.fillRect(44, 18, 4, 18); 
+                
+                ctx.fillStyle = "#fed7aa"; 
+                ctx.fillRect(24, 12, 16, 16);
+                
+                ctx.fillStyle = "#451a03"; 
+                ctx.fillRect(24, 12, 10, 3);
+                ctx.fillRect(34, 12, 6, 2);
+
+                ctx.fillStyle = "#f59e0b"; 
+                ctx.fillRect(26, 7, 12, 4);
+
+                // ALTERADO: Cor dos olhos para VERDE
+                ctx.fillStyle = "#10b981"; 
+                ctx.fillRect(28, 17, 2, 2);
+                ctx.fillRect(34, 17, 2, 2);
+
+                ctx.fillStyle = "#b45309"; 
+                ctx.fillRect(31, 23, 4, 1);
+
+                ctx.fillStyle = "#db2777"; 
+                ctx.fillRect(20, 28, 24, 12);
+            } 
+            else if (type === "bruxa") {
+                ctx.fillStyle = "#eab308"; 
+                ctx.fillRect(18, 12, 28, 26);
+                ctx.fillStyle = "#fef08a"; 
+                ctx.fillRect(18, 14, 28, 24);
+                ctx.fillRect(16, 20, 4, 14); 
+                ctx.fillRect(44, 20, 4, 14);
+
+                ctx.fillStyle = "#fecdd3"; 
+                ctx.fillRect(24, 12, 16, 14);
+
+                // ALTERADO: Cor dos olhos para AZUL
+                ctx.fillStyle = "#3b82f6"; 
+                ctx.fillRect(28, 17, 2, 2);
+                ctx.fillRect(34, 17, 2, 2);
+
+                ctx.fillStyle = "#e11d48"; 
+                ctx.fillRect(31, 22, 4, 1);
+
+                ctx.fillStyle = "#4c1d95"; 
+                ctx.fillRect(12, 9, 40, 3); 
+                ctx.fillRect(22, 2, 20, 7);
+                ctx.fillRect(28, 0, 8, 2);
+            } 
+            else if (type === "mago") {
+                ctx.fillStyle = "#f8fafc"; 
+                ctx.fillRect(18, 10, 28, 28);
+                ctx.fillStyle = "#fce7f3"; 
+                ctx.fillRect(24, 10, 16, 12);
+                ctx.fillStyle = "#000"; 
+                ctx.fillRect(27, 14, 2, 2);
+                ctx.fillRect(35, 14, 2, 2);
+                ctx.fillStyle = "#f8fafc"; 
+                ctx.fillRect(22, 20, 20, 20);
+                ctx.fillStyle = "#e2e8f0"; 
+                ctx.fillRect(26, 24, 12, 16);
+                ctx.fillStyle = "#1d4ed8"; 
+                ctx.fillRect(14, 7, 36, 3); 
+                ctx.fillRect(22, 0, 20, 7);
+            }
+        }
+
+        const metaData = [
+            { id: 0, name: "THORIN", class: "prefix-guerreiro", pwr: 15, int: 45, str: 95, talk: '"Minha força física não dará chances!"' },
+            { id: 1, name: "ELARA", class: "prefix-princesa", pwr: 60, int: 85, str: 50, talk: '"Astúcia real vence qualquer força bruta."' },
+            { id: 2, name: "MORGANA", class: "prefix-bruxa", pwr: 95, int: 70, str: 35, talk: '"Meus feitiços e cabelos louros guiarão a vitória."' },
+            { id: 3, name: "ALISTAIR", class: "prefix-mago", pwr: 85, int: 95, str: 30, talk: '"Minha longa barba branca traz sabedoria cósmica."' }
+        ];
+
+        let mode = "CHOOSE_PLAYER"; 
+        let pId = null;
+        let eId = null;
+        let lockedAttribute = null; 
+
+        window.onload = function() {
+            renderPixelPortrait("canvas-0", "guerreiro");
+            renderPixelPortrait("canvas-1", "princesa");
+            renderPixelPortrait("canvas-2", "bruxa");
+            renderPixelPortrait("canvas-3", "mago");
+        };
+
+        function cardTrigger(idx) {
+            if (mode === "CHOOSE_PLAYER") {
+                pId = idx;
+                document.getElementById(`card-${idx}`).classList.add('p-selected');
+                
+                const indicator = document.getElementById(`tag-${idx}`);
+                indicator.innerText = "VOCÊ";
+                indicator.style.borderColor = "#3b82f6";
+                indicator.style.color = "#3b82f6";
+                indicator.style.display = "block";
+
+                mode = "CHOOSE_ENEMY";
+                document.getElementById('console-text').innerHTML = `SISTEMA: Jogando com <span class="${metaData[idx].class}">${metaData[idx].name}</span>.<br>Escolha seu <span style="color:#ef4444;">OPONENTE RIVAL</span> para o 1x1.`;
+                document.getElementById('phase-notice').innerText = "STATUS: SELECIONE SEU INIMIGO";
+            } 
+            else if (mode === "CHOOSE_ENEMY") {
+                if (idx === pId) {
+                    document.getElementById('console-text').innerHTML = `SISTEMA: <span style="color:#ef4444;">Ação Inválida!</span> Escolha outro oponente.`;
+                    return;
+                }
+
+                eId = idx;
+                document.getElementById(`card-${idx}`).classList.add('e-selected');
+
+                const indicator = document.getElementById(`tag-${idx}`);
+                indicator.innerText = "RIVAL";
+                indicator.style.borderColor = "#ef4444";
+                indicator.style.color = "#ef4444";
+                indicator.style.display = "block";
+
+                for (let i = 0; i < 4; i++) {
+                    if (i !== pId && i !== eId) {
+                        document.getElementById(`card-${i}`).classList.add('ghost');
+                    }
+                }
+
+                mode = "CHOOSE_CRITERIA";
+                showAttributeMenu();
+            }
+        }
+
+        function showAttributeMenu() {
+            document.getElementById('phase-notice').innerText = "STATUS: MODO DE COMBATE";
+            
+            let noticeText = `SISTEMA: Escolha sob qual critério lutar:<br>`;
+            if (lockedAttribute) {
+                noticeText += `<span style="color:#ef4444; font-size:7px;">🚫 O atributo [${lockedAttribute}] está bloqueado devido ao seu último duelo!</span>`;
+            }
+
+            let htmlOptions = noticeText + `<div class="attribute-menu">`;
+            
+            htmlOptions += `<button class="attr-btn" id="btn-str" ${lockedAttribute === 'FORÇA' ? 'disabled' : ''} onclick="resolveDuel('FORCA')">⚔️ FORÇA</button>`;
+            htmlOptions += `<button class="attr-btn" id="btn-int" ${lockedAttribute === 'INTELIGÊNCIA' ? 'disabled' : ''} onclick="resolveDuel('INTEL')">🧠 INTEL</button>`;
+            htmlOptions += `<button class="attr-btn" id="btn-pwr" ${lockedAttribute === 'PODER' ? 'disabled' : ''} onclick="resolveDuel('PODER')">🔮 PODER</button>`;
+            htmlOptions += `<button class="attr-btn" style="border-color:#a855f7;" id="btn-all" ${lockedAttribute === 'GERAL' ? 'disabled' : ''} onclick="resolveDuel('GERAL')">🃏 GERAL</button>`;
+            
+            htmlOptions += `</div>`;
+            document.getElementById('console-text').innerHTML = htmlOptions;
+        }
+
+        function resolveDuel(criteria) {
+            const p = metaData[pId];
+            const e = metaData[eId];
+
+            let pValue = 0; let eValue = 0; let currentLabel = "";
+
+            if (criteria === "FORCA") {
+                pValue = p.str; eValue = e.str; currentLabel = "FORÇA";
+            } else if (criteria === "INTEL") {
+                pValue = p.int; eValue = e.int; currentLabel = "INTELIGÊNCIA";
+            } else if (criteria === "PODER") {
+                pValue = p.pwr; eValue = e.pwr; currentLabel = "PODER";
+            } else {
+                pValue = p.str + p.int + p.pwr; eValue = e.str + e.int + e.pwr; currentLabel = "GERAL";
+            }
+
+            let finalVerdict = "";
+            
+            if (pValue > eValue) {
+                finalVerdict = `<br><span style="color: #4ade80; font-weight: bold;">VITÓRIA!</span> Ganhou em <b>${currentLabel}</b>!`;
+                lockedAttribute = currentLabel;
+                finalVerdict += `<br><span style="color:#fbbf24; font-size:7px;">⚠️ Atributo [${lockedAttribute}] trancado para a próxima rodada!</span>`;
+            } else if (eValue > pValue) {
+                finalVerdict = `<br><span style="color: #f87171; font-weight: bold;">DERROTA!</span> O oponente venceu em <b>${currentLabel}</b>!`;
+                lockedAttribute = null;
+            } else {
+                finalVerdict = `<br><span style="color: #fbbf24; font-weight: bold;">EMPATE!</span>`;
+                lockedAttribute = null;
+            }
+
+            document.getElementById('console-text').innerHTML = 
+                `--- ARENA: CONFRONTO [${currentLabel}] ---<br>` +
+                `[VOCÊ: ${p.name}] Valor: ${pValue}<br>` +
+                `[RIVAL: ${e.name}] Valor: ${eValue}<br>` + finalVerdict;
+
+            document.getElementById('btn-retry').style.display = "inline-block";
+            document.getElementById('btn-reset-all').style.display = "inline-block";
+            document.getElementById('phase-notice').innerText = "STATUS: DUELO ENCERRADO";
+            mode = "END";
+        }
+
+        function rebootDeck() {
+            mode = "CHOOSE_PLAYER";
+            pId = null; eId = null;
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`card-${i}`).className = "card-frame";
+                document.getElementById(`tag-${i}`).style.display = "none";
+            }
+
+            document.getElementById('console-text').innerHTML = `SISTEMA: Selecione o <span style="color: #3b82f6;">SEU HERÓI</span> para a nova rodada estratégica.`;
+            document.getElementById('btn-retry').style.display = "none";
+            document.getElementById('btn-reset-all').style.display = "none";
+            document.getElementById('phase-notice').innerText = "STATUS: AGUARDANDO DECK";
+        }
+
+        function hardReset() {
+            lockedAttribute = null;
+            rebootDeck();
+        }
+    </script>
+</body>
+</html>
